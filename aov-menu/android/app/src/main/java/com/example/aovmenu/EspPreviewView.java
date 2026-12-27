@@ -17,7 +17,7 @@ public class EspPreviewView extends View {
     @Override protected void onDraw(Canvas cv) {
         super.onDraw(cv);
         paint.setColor(0xFF141A30); cv.drawRect(0, 0, getWidth(), getHeight(), paint);
-        paint.setColor(0x22FFFFFF); paint.setStyle(Paint.STROKE); paint.setStrokeWidth(1f);
+        paint.setColor(0x22FFFFFF); paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(1f);
         for (int x = 0; x < getWidth(); x += 28) cv.drawLine(x, 0, x, getHeight(), paint);
         for (int y = 0; y < getHeight(); y += 28) cv.drawLine(0, y, getWidth(), y, paint);
 
@@ -27,22 +27,22 @@ public class EspPreviewView extends View {
 
         if (prefs.getBoolean("aimbot", false)) {
             float r = Math.max(10f, prefs.getInt("fov", 120) / 3f);
-            paint.setStyle(Paint.STROKE); paint.setColor(theme); paint.setStrokeWidth(2f);
+            paint.setStyle(Paint.Style.STROKE); paint.setColor(theme); paint.setStrokeWidth(2f);
             cv.drawCircle(cx, cy, r, paint);
         }
         if (prefs.getBoolean("espLine", false)) {
-            paint.setStyle(Paint.STROKE); paint.setColor(Color.RED); paint.setStrokeWidth(2f);
+            paint.setStyle(Paint.Style.STROKE); paint.setColor(Color.RED); paint.setStrokeWidth(2f);
             cv.drawLine(cx, getHeight(), cx, by + bh, paint);
         }
-        paint.setStyle(Paint.FILL); paint.setColor(0xFF5AA9FF);
+        paint.setStyle(Paint.Style.FILL); paint.setColor(0xFF5AA9FF);
         cv.drawCircle(cx, by + 16, 13, paint);
         cv.drawRect(cx - 17, by + 28, cx + 17, by + 74, paint);
         if (prefs.getBoolean("espBox", false)) {
-            paint.setStyle(Paint.STROKE); paint.setColor(theme); paint.setStrokeWidth(3f);
+            paint.setStyle(Paint.Style.STROKE); paint.setColor(theme); paint.setStrokeWidth(3f);
             cv.drawRect(bx, by, bx + bw, by + bh, paint);
         }
         if (prefs.getBoolean("espHealth", true)) {
-            paint.setStyle(Paint.FILL); paint.setColor(Color.BLACK);
+            paint.setStyle(Paint.Style.FILL); paint.setColor(Color.BLACK);
             cv.drawRect(bx, by - 12, bx + bw, by - 5, paint);
             paint.setColor(0xFF33EE66); cv.drawRect(bx, by - 12, bx + bw * 0.72f, by - 5, paint);
         }
