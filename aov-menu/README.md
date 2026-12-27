@@ -30,7 +30,9 @@ cd android
 .\gradlew.bat assembleDebug
 ```
 
-Cài APK rồi mở app → cấp quyền "Hiển thị trên các ứng dụng khác" → Start Overlay. Đây là overlay của app mẫu đặt trên màn hình, không gắn vào tiến trình game.
+Cài APK rồi mở app **AOV Menu** → bấm **"1. Cấp quyền hiển thị trên màn hình"** (hệ thống mở Settings, bật quyền cho app) → quay lại app, trạng thái chuyển xanh → bấm **"2. Bắt đầu Overlay"**. Nút tròn **AOV** nổi trên màn hình: kéo để di chuyển (vị trí được nhớ), chạm để mở menu. Menu gồm header kéo được + nút đóng, ESP preview vẽ theo toggle thật, các toggle ESP/Aimbot/Map/Skin/Speed/NoCD, slider FOV 10–300 / Smooth 1–100 / độ mờ, chọn màu chủ đạo, nút Save/Load/Reset (lưu `SharedPreferences`, mở lại app vẫn giữ cấu hình). Dừng bằng nút **Dừng Overlay**, nút **Mở lại menu**, hoặc bấm vào notification **"AOV Menu đang chạy"**. Đây là overlay UI độc lập của app mẫu, không gắn vào tiến trình game.
+
+> Lưu ý Android 14+: service chạy dạng foreground `specialUse`, có notification — nếu không thấy nút nổi, kiểm tra lại quyền overlay và notification của app.
 
 ## Build APK bằng GitHub Actions (workflow `Build AOV Menu APK`)
 
