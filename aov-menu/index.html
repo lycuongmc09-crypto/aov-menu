@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AOV Menu — UI Demo (giả lập)</title>
+<style>
+:root{--accent:#e8b93b;--opacity:.96}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:#0b0e1a;color:#eef1ff;min-height:100vh;overflow:hidden}
+#stage{position:relative;height:100vh;background:radial-gradient(800px 400px at 30% 20%,#26306b,transparent),linear-gradient(160deg,#10142b,#080a14)}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.hint{position:absolute;left:16px;top:14px;background:#0008;padding:10px 14px;border-radius:10px;border:1px solid #ffffff22;font-size:14px}
+#floatBtn{position:absolute;left:24px;top:80px;width:58px;height:58px;border-radius:50%;background:var(--accent);color:#111;border:2px solid #fff8;font-weight:900;cursor:grab;z-index:30;box-shadow:0 8px 24px #0009;touch-action:none}
+#menu{position:absolute;left:96px;top:70px;width:330px;max-width:92vw;background:rgba(13,16,30,var(--opacity));border:1px solid var(--accent);border-radius:14px;z-index:20;box-shadow:0 20px 60px #000c;overflow:hidden}
+#menu.hidden{display:none}
+.bar{background:var(--accent);color:#111;padding:10px 14px;font-weight:800;display:flex;justify-content:space-between;cursor:grab;touch-action:none}
+.body{padding:12px 14px;max-height:62vh;overflow:auto}
+.body h3{margin:12px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;font-size:14px}
+.row input[type=range]{width:140px;accent-color:var(--accent)}
+.sw{width:44px;height:24px;appearance:none;background:#3a405e;border-radius:20px;position:relative;cursor:pointer;flex:none}
+.sw:checked{background:var(--accent)} .sw:after{content:"";position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px;transition:.15s}
+.sw:checked:after{left:23px}
+.val{font-family:monospace;min-width:38px;text-align:right}
+.btn{background:#222842;color:#fff;border:1px solid #ffffff33;border-radius:8px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--accent)} .foot{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #ffffff22}
+input[type=color]{width:44px;height:28px;background:none;border:none}
+</style></head><body>
+<div id="stage">
+<canvas id="game"></canvas>
+<div class="hint"><b>AOV Menu — bản UI mẫu</b><br>Kéo nút tròn / thanh tiêu đề để di chuyển. Mở demo giả lập, không can thiệp game thật.</div>
+<button id="floatBtn" title="Mở menu">AOV</button>
+<div id="menu">
+ <div class="bar" id="dragBar"><span>⚙ AOV MENU (Demo)</span><span id="closeBtn" style="cursor:pointer">✕</span></div>
+ <div class="body">
+  <h3>ESP</h3>
+  <label class="row">ESP Box <input type="checkbox" class="sw" data-k="espBox"></label>
+  <label class="row">ESP Line <input type="checkbox" class="sw" data-k="espLine"></label>
+  <label class="row">ESP Health <input type="checkbox" class="sw" data-k="espHealth"></label>
+  <label class="row">ESP Name <input type="checkbox" class="sw" data-k="espName"></label>
+  <h3>Aimbot (UI)</h3>
+  <label class="row">Aimbot <input type="checkbox" class="sw" data-k="aimbot"></label>
+  <div class="row"><span>FOV</span><input type="range" min="30" max="300" data-k="fov"><span class="val" data-v="fov"></span></div>
+  <div class="row"><span>Smooth</span><input type="range" min="1" max="20" data-k="smooth"><span class="val" data-v="smooth"></span></div>
+  <h3>Khác (UI)</h3>
+  <label class="row">Map Hack (toggle giả lập) <input type="checkbox" class="sw" data-k="mapHack"></label>
+  <label class="row">Skin Changer (UI) <input type="checkbox" class="sw" data-k="skin"></label>
+  <label class="row">Speed (UI) <input type="checkbox" class="sw" data-k="speed"></label>
+  <label class="row">No Cooldown (UI) <input type="checkbox" class="sw" data-k="noCd"></label>
+  <h3>Giao diện</h3>
+  <div class="row"><span>Màu chủ đạo</span><input type="color" id="theme"></div>
+  <div class="row"><span>Độ mờ menu</span><input type="range" id="opacity" min="50" max="100"><span class="val" id="opVal"></span></div>
+ </div>
+ <div class="foot"><button class="btn" id="saveCfg">💾 Save Config</button><button class="btn" id="loadCfg">📂 Load Config</button><button class="btn" id="resetCfg">↺ Reset</button></div>
+</div>
+</div>
+<script>
+const DEFAULTS={espBox:true,espLine:false,espHealth:true,espName:true,aimbot:false,fov:120,smooth:5,mapHack:false,skin:false,speed:false,noCd:false,theme:"#e8b93b",opacity:96};
+let S={...DEFAULTS,...JSON.parse(localStorage.getItem("aovMenu")||"{}")};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function apply(){
+ $$("[data-k]").forEach(el=>{const k=el.dataset.k; el.type==="checkbox"?el.checked=!!S[k]:el.value=S[k]});
+ $$("[data-v]").forEach(el=>el.textContent=S[el.dataset.v]);
+ $("#theme").value=S.theme; $("#opacity").value=S.opacity; $("#opVal").textContent=S.opacity+"%";
+ document.documentElement.style.setProperty("--accent",S.theme);
+ document.documentElement.style.setProperty("--opacity",S.opacity/100);
+ draw();
+}
+function persist(){localStorage.setItem("aovMenu",JSON.stringify(S))}
+$$("[data-k]").forEach(el=>el.addEventListener("input",()=>{const k=el.dataset.k;S[k]=el.type==="checkbox"?el.checked:+el.value;apply();persist();draw()}));
+$("#theme").addEventListener("input",e=>{S.theme=e.target.value;apply();persist()});
+$("#opacity").addEventListener("input",e=>{S.opacity=+e.target.value;apply();persist()});
+$("#saveCfg").onclick=()=>{persist();alert("Đã lưu config (localStorage ~ SharedPreferences)")};
+$("#loadCfg").onclick=()=>{S={...DEFAULTS,...JSON.parse(localStorage.getItem("aovMenu")||"{}")};apply()};
+$("#resetCfg").onclick=()=>{S={...DEFAULTS};persist();apply()};
+$("#floatBtn").onclick=()=>$("#menu").classList.toggle("hidden");
+$("#closeBtn").onclick=()=>$("#menu").classList.add("hidden");
+// draggable generic
+function drag(handle,el){let dx,dy,on=false;
+ handle.addEventListener("pointerdown",e=>{if(e.target.id==="closeBtn")return;on=true;const r=el.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;handle.setPointerCapture(e.pointerId)});
+ handle.addEventListener("pointermove",e=>{if(!on)return;el.style.left=Math.min(innerWidth-el.offsetWidth,Math.max(0,e.clientX-dx))+"px";el.style.top=Math.min(innerHeight-el.offsetHeight,Math.max(0,e.clientY-dy))+"px"});
+ handle.addEventListener("pointerup",()=>on=false);}
+drag($("#floatBtn"),$("#floatBtn")); drag($("#dragBar"),$("#menu"));
+// Giả lập trường đấu + ESP preview
+const cv=$("#game"),ctx=cv.getContext("2d");let t=0;
+const heroes=[{x:.3,y:.35,name:"Zata",hp:.8,c:"#5af"},{x:.62,y:.55,name:"Valhein",hp:.45,c:"#f66"},{x:.75,y:.3,name:"Krixi",hp:1,c:"#6f6"},{x:.45,y:.7,name:"Airs",hp:.65,c:"#fa0"}];
+function resize(){cv.width=innerWidth;cv.height=innerHeight;draw()} addEventListener("resize",resize);
+function draw(){
+ ctx.clearRect(0,0,cv.width,cv.height);
+ ctx.strokeStyle="#ffffff14";for(let x=0;x<cv.width;x+=90){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,cv.height);ctx.stroke()}
+ for(let y=0;y<cv.height;y+=90){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cv.width,y);ctx.stroke()}
+ if(S.mapHack){ctx.fillStyle="#ff0";ctx.font="14px monospace";ctx.fillText("MAP: toàn bản đồ (giả lập)",16,cv.height-18)}
+ heroes.forEach((h,i)=>{
+  const x=h.x*cv.width+Math.sin(t/40+i)*6, y=h.y*cv.height, w=54,hh=86;
+  ctx.fillStyle=h.c;ctx.beginPath();ctx.arc(x,y-18,14,0,7);ctx.fill();ctx.fillRect(x-18,y-4,36,44);
+  if(S.espLine){ctx.strokeStyle="#f33";ctx.beginPath();ctx.moveTo(cv.width/2,cv.height);ctx.lineTo(x,y);ctx.stroke()}
+  if(S.espBox){ctx.strokeStyle=S.theme;ctx.lineWidth=2;ctx.strokeRect(x-w/2,y-hh/2,w,hh)}
+  if(S.espHealth){ctx.fillStyle="#000a";ctx.fillRect(x-w/2,y-hh/2-10,w,6);ctx.fillStyle="#3f6";ctx.fillRect(x-w/2,y-hh/2-10,w*h.hp,6)}
+  if(S.espName){ctx.fillStyle="#fff";ctx.font="12px sans-serif";ctx.textAlign="center";ctx.fillText(h.name,x,y-hh/2-16);ctx.textAlign="left"}
+ });
+ if(S.aimbot){ctx.strokeStyle=S.theme;ctx.setLineDash([6,4]);ctx.beginPath();ctx.arc(cv.width/2,cv.height/2,S.fov/2,0,7);ctx.stroke();ctx.setLineDash([])}
+ if(S.speed||S.noCd||S.skin){ctx.fillStyle="#fff";ctx.font="13px monospace";let s="";if(S.skin)s+="Skin: mặc định đặc biệt  ";if(S.speed)s+="Speed x1.0(UI)  ";if(S.noCd)s+="NoCD: OFF theo UI";ctx.fillText(s,16,cv.height-40)}
+}
+(function loop(){t++;draw();requestAnimationFrame(loop)})();
+apply();
+</script></body></html>
